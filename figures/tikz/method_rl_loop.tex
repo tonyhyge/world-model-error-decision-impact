@@ -1,0 +1,58 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{times}
+\usetikzlibrary{arrows.meta, positioning, calc, babel}
+
+\definecolor{ink}{HTML}{111111}
+\definecolor{subink}{HTML}{444444}
+\definecolor{bglight}{HTML}{F5F5F5}
+\definecolor{bgfocus}{HTML}{E9EEF4}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth,
+  mainbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt,
+    fill=white,
+    minimum width=3.3cm, minimum height=1.12cm,
+    align=center, inner sep=5pt, text=ink
+  },
+  wmbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.9pt,
+    fill=bgfocus,
+    minimum width=4.0cm, minimum height=1.12cm,
+    align=center, inner sep=5pt, text=ink
+  },
+  realarr/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.8pt, color=ink},
+  planarr/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.8pt, color=ink, densely dashed},
+  lbl/.style={font=\footnotesize, text=ink, align=center}
+]
+
+% Bottom row: real RL interaction loop
+\node[mainbox] (agent) {\textbf{Tác tử}\\{\footnotesize Chọn hành động}};
+\node[mainbox, right=4.4cm of agent] (env) {\textbf{Môi trường thật}\\{\footnotesize Chuyển trạng thái}};
+
+% Top center: world model
+\coordinate (mid) at ($(agent.north)!0.5!(env.north)$);
+\node[wmbox, above=1.25cm of mid] (wm) {\textbf{World model} ($\widehat{P},\, \widehat{f}$)\\{\footnotesize Dự báo trạng thái kế tiếp}};
+
+% Real loop arrows
+\draw[realarr] ($(agent.east)+(0,0.22)$) -- node[lbl, above=2pt] {Hành động $a_t$} ($(env.west)+(0,0.22)$);
+\draw[realarr] ($(env.west)+(0,-0.22)$) -- node[lbl, below=2pt] {Trạng thái $s_{t+1}$, phần thưởng $r_{t+1}$} ($(agent.east)+(0,-0.22)$);
+
+% Model learning branch (solid)
+\draw[realarr] (env.north) |- (wm.east)
+  node[pos=0.25, right=5pt, font=\footnotesize, text=ink, align=left] {Dữ liệu tương tác\\{\scriptsize$(s_t, a_t, r_{t+1}, s_{t+1})$}};
+
+% Planning branch (dashed)
+\draw[planarr] (wm.west) -| (agent.north)
+  node[pos=0.75, left=5pt, font=\footnotesize, text=ink, align=right] {Dự báo lập kế hoạch\\{\scriptsize$(\widehat{s}_{t+1})$}};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,92 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{times}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, babel}
+
+\definecolor{ink}{HTML}{111111}
+\definecolor{subink}{HTML}{444444}
+\definecolor{bglight}{HTML}{F5F5F5}
+\definecolor{bgfocus}{HTML}{E9EEF4}
+\definecolor{bordergray}{HTML}{666666}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth,
+  inbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt, fill=white,
+    minimum width=2.45cm, minimum height=1.22cm,
+    align=center, inner sep=4pt, text=ink
+  },
+  mlpbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.7pt, fill=white,
+    minimum width=3.15cm, minimum height=0.60cm,
+    align=center, inner sep=3pt, text=ink
+  },
+  aggbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt, fill=bglight,
+    minimum width=2.85cm, minimum height=1.22cm,
+    align=center, inner sep=4pt, text=ink
+  },
+  decbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.85pt, fill=bgfocus,
+    minimum width=3.15cm, minimum height=1.22cm,
+    align=center, inner sep=4pt, text=ink
+  },
+  arr/.style={-{Stealth[length=4.6pt,width=3.5pt]}, line width=0.75pt, color=ink}
+]
+
+% Column 2: 5 MLP members
+\node[mlpbox] (m1) {$\mathrm{MLP}_1:\ 6 \to 64 \to 64 \to 4$};
+\node[mlpbox, below=0.22cm of m1] (m2) {$\mathrm{MLP}_2:\ 6 \to 64 \to 64 \to 4$};
+\node[below=0.06cm of m2, inner sep=1pt, font=\normalsize, text=subink] (dots) {$\vdots$};
+\node[mlpbox, below=0.06cm of dots] (m5) {$\mathrm{MLP}_5:\ 6 \to 64 \to 64 \to 4$};
+
+% Dashed ensemble group box
+\node[draw=bordergray, dashed, line width=0.65pt, rounded corners=1pt,
+      fill=bglight, fill opacity=0.75, text opacity=1,
+      fit=(m1)(m5), inner xsep=7pt, inner ysep=7pt,
+      label={[font=\footnotesize\bfseries, text=ink, yshift=1pt]above:Tập hợp 5 mạng khởi tạo độc lập}] (ens) {};
+\node[mlpbox] at (m1) {$\mathrm{MLP}_1:\ 6 \to 64 \to 64 \to 4$};
+\node[mlpbox] at (m2) {$\mathrm{MLP}_2:\ 6 \to 64 \to 64 \to 4$};
+\node[mlpbox] at (m5) {$\mathrm{MLP}_5:\ 6 \to 64 \to 64 \to 4$};
+
+% Column 1: Input
+\node[inbox, left=1.05cm of ens] (inp) {\textbf{Đầu vào}\\$s \in \mathbb{R}^4$\\$\text{one-hot}(a) \in \mathbb{R}^2$};
+
+% Column 3: Aggregation
+\node[aggbox, right=1.28cm of ens] (agg) {\textbf{Tổng hợp}\\$\widehat{s}' = s + \tfrac{1}{5}\!\sum_{k=1}^{5}\!\widehat{\Delta s}_k$\\{\footnotesize Độ phân tán $\sigma_{\mathrm{dyn}}$}};
+
+% Column 4: Decision
+\node[decbox, right=0.82cm of agg] (dec) {\textbf{Đánh giá \& chọn}\\$\widehat{q}(s,a) = 1 + \gamma_C W(\widehat{s}')$\\$\widehat{a} = \arg\max_{a\in\{0,1\}} \widehat{q}(s,a)$};
+
+% Orthogonal split bus
+\coordinate (busL) at ($(inp.east)!0.48!(ens.west)$);
+\draw[line width=0.75pt, color=ink] (inp.east) -- (busL);
+\draw[arr] (busL) |- (m1.west);
+\draw[arr] (busL) |- (m2.west);
+\draw[arr] (busL) |- (m5.west);
+
+% Orthogonal merge bus
+\coordinate (busR) at ($(ens.east)!0.38!(agg.west)$);
+\draw[line width=0.75pt, color=ink] (m1.east) -| (busR);
+\draw[line width=0.75pt, color=ink] (m2.east) -| (busR);
+\draw[line width=0.75pt, color=ink] (m5.east) -| (busR);
+\draw[arr] (busR) -- node[above=2pt, font=\footnotesize, text=ink] {$\widehat{\Delta s}_k$} (agg.west);
+
+% Aggregation -> Decision
+\draw[arr] (agg.east) -- node[above=2pt, font=\footnotesize, text=ink] {$\widehat{s}'$} (dec.west);
+
+% Centered footnote
+\coordinate (figMid) at ($(inp.west)!0.5!(dec.east)$);
+\node[font=\footnotesize, text=subink, anchor=north] at (figMid |- ens.south) [yshift=-5pt] {Thực hiện song song cho cả hai hành động $a = 0$ (trái) và $a = 1$ (phải) tại cùng trạng thái $s$.};
+
+\end{tikzpicture}
+\end{document}

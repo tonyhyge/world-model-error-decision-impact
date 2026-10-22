@@ -1,0 +1,78 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{times}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, babel}
+
+\definecolor{ink}{HTML}{111111}
+\definecolor{subink}{HTML}{444444}
+\definecolor{bglight}{HTML}{F5F5F5}
+\definecolor{bgfocus}{HTML}{E9EEF4}
+\definecolor{bordergray}{HTML}{666666}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth,
+  rbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt, fill=white,
+    minimum width=3.05cm, minimum height=1.05cm,
+    align=center, inner sep=4pt, text=ink
+  },
+  pbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt, fill=white,
+    minimum width=2.85cm, minimum height=1.05cm,
+    align=center, inner sep=4pt, text=ink
+  },
+  nbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.85pt, fill=bgfocus,
+    minimum width=2.75cm, minimum height=1.05cm,
+    align=center, inner sep=4pt, text=ink
+  },
+  tagbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=bordergray, densely dashed, line width=0.7pt, fill=white,
+    minimum width=2.9cm, minimum height=0.82cm,
+    align=center, inner sep=4pt, text=ink
+  },
+  arr/.style={-{Stealth[length=4.6pt,width=3.5pt]}, line width=0.75pt, color=ink}
+]
+
+% Row 1: Direct RL (shared by Q-learning and Dyna-Q)
+\node[rbox] (real) {\textbf{Tương tác thật}\\$(s, a, r, s')$, cờ kết thúc};
+\node[rbox, right=0.85cm of real] (qupd) {\textbf{Cập nhật $Q$ trực tiếp}\\{\footnotesize Học từ mẫu thật}};
+\node[tagbox, right=0.85cm of qupd] (qend) {\textbf{Q-learning}\\{\footnotesize Kết thúc bước tại đây}};
+
+% Row 2: Dyna-Q model learning + planning loop
+\node[pbox, below=1.02cm of real] (mem) {\textbf{Lưu mô hình bảng}\\$(s,a)\!\mapsto\!(r, s', \text{cờ})$\\{\footnotesize (mẫu gần nhất)}\\{\footnotesize Replay: lưu mọi mẫu}};
+\node[pbox, right=0.85cm of mem] (samp) {\textbf{Lấy mẫu $(s,a)$}\\{\footnotesize Chọn đều $s$, rồi đều $a$}};
+\node[nbox, right=0.68cm of samp] (noise) {\textbf{Chèn nhiễu $s'$}\\{\footnotesize Xác suất $0 / 15 / 35\%$}};
+\node[pbox, right=0.68cm of noise] (plan) {\textbf{Cập nhật $Q$ mô phỏng}\\{\footnotesize Nếu kết thúc: mục tiêu $= r$}};
+
+% Dashed frame for 5-step planning loop
+\node[draw=bordergray, dashed, line width=0.65pt, rounded corners=1pt,
+      fill=bglight, fill opacity=0.75, text opacity=1,
+      fit=(samp)(noise)(plan), inner xsep=7pt, inner ysep=7pt,
+      label={[font=\footnotesize\bfseries, text=ink, yshift=1pt]below:Lặp 5 lần sau mỗi tương tác thật (nhiễu chỉ dùng cho Dyna-Q)}] (loopbox) {};
+
+% Redraw inner nodes cleanly above fill
+\node[pbox] at (samp) {\textbf{Lấy mẫu $(s,a)$}\\{\footnotesize Chọn đều $s$, rồi đều $a$}};
+\node[nbox] at (noise) {\textbf{Chèn nhiễu $s'$}\\{\footnotesize Xác suất $0 / 15 / 35\%$}};
+\node[pbox] at (plan) {\textbf{Cập nhật $Q$ mô phỏng}\\{\footnotesize Nếu kết thúc: mục tiêu $= r$}};
+
+% Orthogonal arrows
+\draw[arr] (real.east) -- (qupd.west);
+\draw[arr, densely dashed] (qupd.east) -- (qend.west);
+\coordinate (branchmid) at ($(qupd.south)!0.48!(mem.north -| qupd.south)$);
+\draw[arr] (qupd.south) -- (branchmid) -| node[pos=0.25, above=1.5pt, font=\footnotesize\bfseries, text=ink] {Dyna-Q và replay (cập nhật thêm)} (mem.north);
+\draw[arr] (mem.east) -- (samp.west);
+\draw[arr] (samp.east) -- (noise.west);
+\draw[arr] (noise.east) -- (plan.west);
+
+\end{tikzpicture}
+\end{document}

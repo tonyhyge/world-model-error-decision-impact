@@ -1,0 +1,167 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{times}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, babel}
+
+\definecolor{ink}{HTML}{111111}
+\definecolor{subink}{HTML}{444444}
+\definecolor{bglight}{HTML}{F5F5F5}
+\definecolor{bgfocus}{HTML}{E9EEF4}
+\definecolor{bordergray}{HTML}{666666}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  >=Stealth,
+  branch/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt, fill=white,
+    text width=4.30cm, minimum height=2.48cm,
+    align=left, inner sep=5.5pt, text=ink
+  },
+  tier/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt, fill=white,
+    text width=4.05cm, minimum height=1.35cm,
+    align=center, inner sep=4.5pt, text=ink
+  },
+  statbar/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt, fill=bglight,
+    text width=14.40cm, minimum height=0.90cm,
+    align=center, inner sep=5pt, text=ink
+  },
+  outbox/.style={
+    rectangle, rounded corners=1pt,
+    draw=ink, line width=0.75pt, fill=bgfocus,
+    text width=4.35cm, minimum height=1.20cm,
+    align=center, inner sep=4.5pt, text=ink
+  },
+  stage/.style={font=\footnotesize\bfseries, text=ink},
+  arr/.style={-{Stealth[length=4.6pt,width=3.5pt]}, line width=0.75pt, color=ink}
+]
+
+% ================= TIER 1: 3 EXPERIMENTAL BRANCHES =================
+\node[branch] (b1) {
+  {\bfseries Nhánh 1: Mô hình bảng} {\scriptsize\color{subink}(câu 1, 2)}\\[3pt]
+  {\footnotesize\textbf{Chính:} GridWorld $5\times5$ (Dirichlet $L_1$, cặp phản chiếu).}\\[2pt]
+  {\footnotesize\textbf{Bổ sung:} Xấp xỉ bậc nhất $\kappa_a$; 25 Fork-MDP.}
+};
+
+\node[branch, right=0.40cm of b1] (b2) {
+  {\bfseries Nhánh 2: Mạng nơ-ron} {\scriptsize\color{subink}(câu 3)}\\[3pt]
+  {\footnotesize\textbf{Chính:} CartPole-v1 (5 MLP, chuẩn thủ công).}\\[2pt]
+  {\footnotesize\textbf{Bổ sung:} Quỹ đạo; LQR ($\beta$, nghiêng $3^\circ$--$9^\circ$); 12 MuJoCo.}
+};
+
+\node[branch, right=0.40cm of b2] (b3) {
+  {\bfseries Nhánh 3: Học trực tuyến} {\scriptsize\color{subink}(câu 4)}\\[3pt]
+  {\footnotesize\textbf{Chính:} GridWorld $4\times4$ (5.000 bước thật).}\\[2pt]
+  {\footnotesize\textbf{Đối chứng:} Q-learning, replay, Dyna-Q (nhiễu 0/15/35\%).}
+};
+
+\node[stage, above=0.14cm of b2] (hdr1) {1. Thiết kế thực nghiệm có kiểm soát (3 nhóm chính \& 6 kiểm chứng bổ sung)};
+\node[draw=bordergray, dashed, line width=0.65pt, rounded corners=1pt,
+      fill=bglight, fill opacity=0.55, text opacity=1,
+      fit=(b1)(b2)(b3)(hdr1), inner xsep=7pt, inner ysep=6pt] (grp1) {};
+
+% Redraw Tier 1 nodes above soft tint
+\node[stage] at (hdr1) {1. Thiết kế thực nghiệm có kiểm soát (3 nhóm chính \& 6 kiểm chứng bổ sung)};
+\node[branch] at (b1) {
+  {\bfseries Nhánh 1: Mô hình bảng} {\scriptsize\color{subink}(câu 1, 2)}\\[3pt]
+  {\footnotesize\textbf{Chính:} GridWorld $5\times5$ (Dirichlet $L_1$, cặp phản chiếu).}\\[2pt]
+  {\footnotesize\textbf{Bổ sung:} Xấp xỉ bậc nhất $\kappa_a$; 25 Fork-MDP.}
+};
+\node[branch] at (b2) {
+  {\bfseries Nhánh 2: Mạng nơ-ron} {\scriptsize\color{subink}(câu 3)}\\[3pt]
+  {\footnotesize\textbf{Chính:} CartPole-v1 (5 MLP, chuẩn thủ công).}\\[2pt]
+  {\footnotesize\textbf{Bổ sung:} Quỹ đạo; LQR ($\beta$, nghiêng $3^\circ$--$9^\circ$); 12 MuJoCo.}
+};
+\node[branch] at (b3) {
+  {\bfseries Nhánh 3: Học trực tuyến} {\scriptsize\color{subink}(câu 4)}\\[3pt]
+  {\footnotesize\textbf{Chính:} GridWorld $4\times4$ (5.000 bước thật).}\\[2pt]
+  {\footnotesize\textbf{Đối chứng:} Q-learning, replay, Dyna-Q (nhiễu 0/15/35\%).}
+};
+
+% ================= TIER 2: 3-TIER MEASUREMENT SYSTEM =================
+\node[stage, below=0.88cm of grp1.south] (hdr2) {2. Hệ thống đo lường ba tầng đồng thời (cô lập 3 yếu tố)};
+
+\node[tier, below=0.18cm of hdr2] (m2) {
+  {\bfseries Tầng 2: Độ nhạy \& quyết định}\\[2pt]
+  {\footnotesize $e_Q$, $\delta\!\cdot\!V^*$, margin $m$, $\kappa_a$, $Z(s)$, $\sigma_{\mathrm{dyn}}$, AUROC}
+};
+\node[tier, left=0.68cm of m2] (m1) {
+  {\bfseries Tầng 1: Sai số dự báo}\\[2pt]
+  {\footnotesize Chuẩn $L_1$, MSE, phóng đại $\beta$}
+};
+\node[tier, right=0.68cm of m2] (m3) {
+  {\bfseries Tầng 3: Hiệu năng thật}\\[2pt]
+  {\footnotesize Tổn thất $L$ (Bellman), tổng thưởng, $\beta_{95}$}
+};
+
+\node[draw=bordergray, dashed, line width=0.65pt, rounded corners=1pt,
+      fill=bglight, fill opacity=0.55, text opacity=1,
+      fit=(hdr2)(m1)(m2)(m3), inner xsep=7pt, inner ysep=6pt] (grp2) {};
+
+% Redraw Tier 2 nodes above fill
+\node[stage] at (hdr2) {2. Hệ thống đo lường ba tầng đồng thời (cô lập 3 yếu tố)};
+\node[tier] at (m1) {
+  {\bfseries Tầng 1: Sai số dự báo}\\[2pt]
+  {\footnotesize Chuẩn $L_1$, MSE, phóng đại $\beta$}
+};
+\node[tier] at (m2) {
+  {\bfseries Tầng 2: Độ nhạy \& quyết định}\\[2pt]
+  {\footnotesize $e_Q$, $\delta\!\cdot\!V^*$, margin $m$, $\kappa_a$, $Z(s)$, $\sigma_{\mathrm{dyn}}$, AUROC}
+};
+\node[tier] at (m3) {
+  {\bfseries Tầng 3: Hiệu năng thật}\\[2pt]
+  {\footnotesize Tổn thất $L$ (Bellman), tổng thưởng, $\beta_{95}$}
+};
+
+% Horizontal arrows inside Tier 2
+\draw[arr] (m1.east) -- (m2.west);
+\draw[arr] (m2.east) -- (m3.west);
+
+% Orthogonal merge bus: Tier 1 -> Tier 2
+\coordinate (mid12) at ($(grp1.south)!0.42!(grp2.north)$);
+\draw[line width=0.75pt, color=ink] (b1.south) -- (b1.south |- mid12);
+\draw[line width=0.75pt, color=ink] (b2.south) -- (b2.south |- mid12);
+\draw[line width=0.75pt, color=ink] (b3.south) -- (b3.south |- mid12);
+\draw[line width=0.75pt, color=ink] (b1.south |- mid12) -- (b3.south |- mid12);
+\draw[arr] (b2.south |- mid12) -- (grp2.north);
+
+% ================= TIER 3: STATISTICS & REPRODUCIBILITY =================
+\node[statbar, below=0.52cm of grp2] (stat) {
+  {\bfseries 3. Kiểm định thống kê \& tái lập:}\;
+  {\footnotesize 30 seed ($11k$, $k{=}1..30$) $\cdot$ CI 95\% (Student-$t$, bootstrap cụm) $\cdot$ Hoán vị $\cdot$ Holm (13 kiểm định)}
+};
+
+\draw[arr] (grp2.south) -- (stat.north);
+
+% ================= TIER 4: OUTPUTS =================
+\node[outbox, below=0.68cm of stat] (o2) {
+  {\bfseries Trả lời bốn câu hỏi}\\[2pt]
+  {\footnotesize Đối chiếu H1--H4, giới hạn hiệu lực \& kết quả âm}
+};
+\node[outbox, left=0.40cm of o2] (o1) {
+  {\bfseries Cơ sở giải tích}\\[2pt]
+  {\footnotesize Điều kiện đủ $m>2e_Q$; bậc nhất $\kappa_a$; ngưỡng $\tau_{\mathrm{crit}}$}
+};
+\node[outbox, right=0.40cm of o2] (o3) {
+  {\bfseries Kiến nghị \& tái lập}\\[2pt]
+  {\footnotesize 5 kiến nghị đánh giá world model \& mã nguồn, dữ liệu kèm theo}
+};
+
+% Orthogonal split bus: Tier 3 -> Tier 4
+\coordinate (mid34) at ($(stat.south)!0.48!(o2.north)$);
+\draw[line width=0.75pt, color=ink] (stat.south) -- (mid34);
+\draw[line width=0.75pt, color=ink] (o1.north |- mid34) -- (o3.north |- mid34);
+\draw[arr] (o1.north |- mid34) -- (o1.north);
+\draw[arr] (mid34) -- (o2.north);
+\draw[arr] (o3.north |- mid34) -- (o3.north);
+
+\end{tikzpicture}
+\end{document}
